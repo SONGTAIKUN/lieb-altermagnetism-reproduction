@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\setCJKmainfont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{Milestone 5: Strip Geometry Edge States 的物理定义与数学计算}
+\author{}
+\date{2026-06-09}
+
+\begin{document}
+
+\maketitle
+
+\section{目标}
+
+Milestone 5 的目标是从 bulk Hamiltonian 进入 strip geometry，直接检查拓扑边界态。
+在 bulk 中，二维系统两个方向都周期，Hamiltonian 写成
+\[
+H_{\mathrm{bulk}}(k_x,k_y).
+\]
+这种模型没有真实边界，因此不能直接看到 edge states。
+
+为了制造边界，我们采用 strip geometry：
+\[
+\text{periodic }x,\qquad \text{open }y.
+\]
+也就是说，系统沿 \(x\) 方向仍然无限周期重复，沿 \(y\) 方向截断成有限宽度 \(W\)。这样系统有上下两个 open boundary，可以检验 gap 中是否出现局域在边界上的本征态。
+
+\section{从 bulk 到 strip：物理含义}
+
+bulk Hamiltonian 的本征值问题是
+\[
+H_{\mathrm{bulk}}(k_x,k_y)\,
+\psi_{n}(k_x,k_y)
+=
+E_n(k_x,k_y)\,
+\psi_n(k_x,k_y).
+\]
+这里 \(k_x,k_y\) 都是好量子数。
+
+strip 中，只有 \(x\) 方向仍然有平移对称性，所以 \(k_x\) 仍然保留；但 \(y\) 方向已经 open，不再有平移对称性，所以不能再用 \(k_y\)。因此 Hamiltonian 变成
+\[
+H_{\mathrm{strip}}(k_x;y,y'),
+\]
+或者简写为
+\[
+H_{\mathrm{strip}}(k_x).
+\]
+这不是固定某个 \(k_y\) 的 bulk 切片，而是把 \(y\) 方向从动量空间展开回 real space。
+
+例如 bulk 中的相位因子
+\[
+e^{-2ik_y}
+\]
+在 strip 中不再是一个数，而对应有限 \(y\) 方向中相邻 layer 之间的 hopping 矩阵元。
+
+\section{Strip basis 和矩阵维度}
+
+每个 Lieb lattice unit cell 有三个子格：
+\[
+(A,B,C).
+\]
+Milestone 5 使用 \(W\) 层 open-\(y\) strip。对一个固定 spin block，basis 取为
+\[
+(A_0,B_0,C_0,A_1,B_1,C_1,\ldots,A_{W-1},B_{W-1},C_{W-1}).
+\]
+其中 layer index \(0,\ldots,W-1\) 标记 open \(y\) 方向。
+
+完整 spinful basis 为
+\[
+\begin{aligned}
+(&A_{0\uparrow},B_{0\uparrow},C_{0\uparrow},\ldots,
+A_{W-1\uparrow},B_{W-1\uparrow},C_{W-1\uparrow},\\
+&A_{0\downarrow},B_{0\downarrow},C_{0\downarrow},\ldots,
+A_{W-1\downarrow},B_{W-1\downarrow},C_{W-1\downarrow}).
+\end{aligned}
+\]
+因此矩阵维度是
+\[
+\dim H_{\mathrm{strip}}(k_x)
+=
+3\times 2\times W.
+\]
+在代码中取 \(W=40\)，所以
+\[
+\dim H_{\mathrm{strip}}(k_x)
+=
+3\times2\times40
+=240.
+\]
+这个 \(240\) 是每一个固定 \(k_x\) 对应的矩阵维度。
+
+\section{最近邻 hopping 的 strip 形式}
+
+论文 Eq.(2) 的 bulk 最近邻项为
+\[
+H_{\bm{k}}^0 =
+\begin{pmatrix}
+0 & -t(1+e^{-2ik_x}) & -t(1+e^{-2ik_y})\\
+-t(1+e^{2ik_x}) & 0 & 0\\
+-t(1+e^{2ik_y}) & 0 & 0
+\end{pmatrix}.
+\]
+在 \(x\) 方向仍然周期，因此 \(A-B\) hopping 保留
+\[
+H_{AB}(k_x)=-t(1+e^{-2ik_x}).
+\]
+在 \(y\) 方向 open，因此 \(A-C\) hopping 被写成 real-space layer hopping。具体地，
+\[
+A_y \leftrightarrow C_y,
+\qquad
+A_y \leftrightarrow C_{y-1},
+\]
+对应矩阵元
+\[
+-t.
+\]
+open boundary 的意思是：如果 layer index 超出范围，例如 \(y=-1\) 或 \(y=W\)，该 hopping 不存在。
+
+\section{Intrinsic SOC 的 strip 形式}
+
+论文 Eq.(3) 给出 bulk SOC：
+\[
+(H_{\bm{k}}^\lambda)_{BC}
+=
+i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1),
+\]
+并由 Hermitian conjugate 给出 \(CB\) 元素。
+
+把它展开：
+\[
+\begin{aligned}
+(H_{\bm{k}}^\lambda)_{BC}
+&=
+i\lambda
+\left[
+e^{-2ik_y}-1-e^{2ik_x-2ik_y}+e^{2ik_x}
+\right].
+\end{aligned}
+\]
+在 strip 中，含 \(e^{-2ik_y}\) 的项变成不同 layer 之间的 \(B-C\) hopping。代码实现等价于
+\[
+B_y \leftrightarrow C_y,
+\qquad
+B_y \leftrightarrow C_{y-1},
+\]
+其振幅分别为
+\[
+i\,s\,\lambda(-1+e^{2ik_x}),
+\]
+\[
+i\,s\,\lambda(1-e^{2ik_x}),
+\]
+其中
+\[
+s=
+\begin{cases}
++1,&\uparrow,\\
+-1,&\downarrow.
+\end{cases}
+\]
+这个 \(s\) 来自 SOC 中的 \(\sigma_z\)。
+
+\section{z 方向 AM 的 strip Hamiltonian}
+
+z 方向 AM 使用
+\[
+\bm{S}_i\cdot\bm{\sigma}=S_i^z\sigma_z.
+\]
+由于
+\[
+\sigma_z=
+\begin{pmatrix}
+1&0\\
+0&-1
+\end{pmatrix},
+\]
+spin-up 和 spin-down 不混合。
+
+论文给出的 AM exchange 矩阵是
+\[
+H_J=\mathrm{diag}(0,-m,m),
+\qquad
+m=JS,
+\]
+在每一个 open-\(y\) layer 上重复：
+\[
+H_J^{\mathrm{strip}}
+=
+\mathrm{diag}(0,-m,m,0,-m,m,\ldots).
+\]
+因此 z 方向 AM strip Hamiltonian 为
+\[
+H_{\mathrm{strip}}^{z\mathrm{AM}}(k_x)
+=
+\begin{pmatrix}
+H_\uparrow(k_x)&0\\
+0&H_\downarrow(k_x)
+\end{pmatrix},
+\]
+其中
+\[
+H_\uparrow(k_x)
+=
+H_\uparrow^{t\lambda}(k_x)+H_J^{\mathrm{strip}},
+\]
+\[
+H_\downarrow(k_x)
+=
+H_\downarrow^{t\lambda}(k_x)-H_J^{\mathrm{strip}}.
+\]
+这里 \(H_\uparrow^{t\lambda}\) 和 \(H_\downarrow^{t\lambda}\) 包含最近邻 hopping 和 SOC，并且 SOC 对两个 spin block 符号相反。
+
+\section{x 方向 AM 的 strip Hamiltonian}
+
+x 方向 AM 使用
+\[
+\bm{S}_i\cdot\bm{\sigma}=S_i^x\sigma_x.
+\]
+由于
+\[
+\sigma_x=
+\begin{pmatrix}
+0&1\\
+1&0
+\end{pmatrix},
+\]
+它会混合 spin-up 和 spin-down。
+
+论文将 x 方向 AM strip Hamiltonian 写为
+\[
+H_{\mathrm{strip}}^{x\mathrm{AM}}(k_x)
+=
+\begin{pmatrix}
+H_\uparrow^{t\lambda}(k_x)&H_J^x\\
+H_J^x&H_\downarrow^{t\lambda}(k_x)
+\end{pmatrix}.
+\]
+其中
+\[
+H_J^x
+=
+\mathrm{diag}(0,m,-m,0,m,-m,\ldots).
+\]
+这个 off-diagonal block 直接耦合 spin-up 和 spin-down。因此在 Fig. 3(d) 中，\(\sigma_z\) 不再是好量子数，不能再把本征态简单标记为纯 spin-up 或 pure spin-down。
+
+\section{数值求解方法}
+
+对每一个 \(k_x\)，构造有限维矩阵
+\[
+H_{\mathrm{strip}}(k_x).
+\]
+然后求本征值问题
+\[
+H_{\mathrm{strip}}(k_x)\psi_n(k_x)
+=
+E_n(k_x)\psi_n(k_x).
+\]
+由于矩阵是 Hermitian，数值上使用 Hermitian diagonalization：
+\[
+E_n(k_x)\in\mathbb{R}.
+\]
+
+扫描一系列 \(k_x\)：
+\[
+k_x\in[0,\pi],
+\]
+得到
+\[
+\{E_n(k_x)\}.
+\]
+把这些本征值随 \(k_x\) 画出来，就是 strip spectrum，也就是 Fig. 3(c)(d) 类型的图。
+
+\section{Bulk states 与 edge states 的判据}
+
+bulk states 指波函数主要分布在 strip 内部的态。edge states 指波函数主要局域在 open boundary 附近的态。
+
+对某个本征态 \(\psi_n(k_x)\)，定义 layer-resolved probability：
+\[
+P_n(y;k_x)
+=
+\sum_{\alpha=A,B,C}
+\sum_{\sigma=\uparrow,\downarrow}
+\left|
+\psi_{n,\alpha\sigma}(y;k_x)
+\right|^2.
+\]
+归一化条件为
+\[
+\sum_{y=0}^{W-1}P_n(y;k_x)=1.
+\]
+
+定义 edge weight：
+\[
+w_{\mathrm{edge},n}(k_x)
+=
+\sum_{y=0}^{N_{\mathrm{edge}}-1}P_n(y;k_x)
++
+\sum_{y=W-N_{\mathrm{edge}}}^{W-1}P_n(y;k_x).
+\]
+如果
+\[
+w_{\mathrm{edge},n}(k_x)\approx1,
+\]
+说明态高度局域在边界，是 edge state。
+
+如果
+\[
+w_{\mathrm{edge},n}(k_x)\ll1,
+\]
+说明态主要分布在 bulk 内部，是 bulk state。
+
+\section{Fig. 3(c)(d) 的物理解释}
+
+Fig. 3(c) 和 Fig. 3(d) 都是 strip spectrum：
+\[
+E_n(k_x).
+\]
+两者采用相同 geometry：
+\[
+\text{periodic }x,\qquad \text{open }y.
+\]
+区别在于 AM 磁矩方向：
+\[
+\text{Fig. 3(c):}\quad \bm{S}_i\parallel z,
+\]
+\[
+\text{Fig. 3(d):}\quad \bm{S}_i\parallel x.
+\]
+
+在 Fig. 3(c) 中，z 方向 AM 保持 \(\sigma_z\) 守恒，因此谱线可以按 spin sector 分成红色和蓝色。gap 中穿过 bulk bands 的谱线对应 edge states。
+
+在 Fig. 3(d) 中，x 方向 AM 通过 \(\sigma_x\) 混合 spin-up 和 spin-down，所以本征态不再是纯 \(\sigma_z\) spin eigenstate。边界态仍然存在，但它们的自旋方向被倾斜，不再能简单分成红色 spin-up 和蓝色 spin-down。
+
+\begin{center}
+\includegraphics[width=0.90\textwidth]{outputs/figures/figure3cd_reproduction.png}
+\end{center}
+
+\section{Milestone 5 的数值验证结果}
+
+Milestone 5 使用
+\[
+t=1,\qquad \lambda=0.4,\qquad m=0.4,\qquad W=40.
+\]
+在 \(k_x=\pi/4\) 处，对 SOC+zAM 情况找到 4 个有限能量 edge-state candidates：
+\[
+E=
+(-1.228286,\,-0.815977,\,0.815977,\,1.228286).
+\]
+它们的最大 edge weight 为
+\[
+w_{\mathrm{edge}}\approx0.9907,
+\]
+说明这些态高度局域在 open-\(y\) 的边界。
+
+AM-only 情况 \((\lambda=0,m=0.4)\) 没有清晰的有限能量 SOC-gap edge candidates；SOC-only 和 SOC+zAM 都有 edge states。这验证了：
+\[
+\text{SOC 打开拓扑 gap，并产生 edge states；}
+\]
+\[
+\text{z 方向 AM 会重构 edge spectrum，但不破坏该 strip geometry 下的边界局域态。}
+\]
+
+\section{总结}
+
+Milestone 5 的核心计算是：
+\[
+H_{\mathrm{bulk}}(k_x,k_y)
+\quad\longrightarrow\quad
+H_{\mathrm{strip}}(k_x;y,y').
+\]
+它不是固定 \(k_y\) 的 bulk 切片，而是把 \(y\) 方向切开成有限宽 real-space strip。这样系统有边界，可以直接检查 edge states。
+
+最终判断 edge state 的方式是：
+\[
+H_{\mathrm{strip}}(k_x)\psi_n(k_x)=E_n(k_x)\psi_n(k_x),
+\]
+并计算
+\[
+w_{\mathrm{edge},n}(k_x).
+\]
+gap 中出现且 \(w_{\mathrm{edge}}\approx1\) 的谱线，就是 strip geometry 中的 topological edge states。
+
+\end{document}

@@ -1,0 +1,273 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\setCJKmainfont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{Milestone 1: 论文 convention 下的 spinless Lieb lattice 最近邻模型}
+\author{}
+\date{2026-06-04}
+
+\begin{document}
+
+\maketitle
+
+\section{论文中的定义}
+
+本说明只对应 Milestone 1：spinless 最近邻 Lieb lattice。为保证代码和论文一一对应，这里直接采用论文 Eq.(2) 的 basis、Bloch gauge 和动量 convention。
+
+论文在动量空间采用
+\[
+\Psi_{\bm{k}\sigma}=(c_{A\bm{k}\sigma},c_{B\bm{k}\sigma},c_{C\bm{k}\sigma})^T
+\]
+作为三子格 basis。去掉 spin、SOC、exchange 和 chemical potential 后，最近邻部分就是论文 Eq.(2)：
+\[
+\mathcal{H}_{\bm{k}}^0 =
+\begin{pmatrix}
+0 & -t(1+e^{-2ik_x}) & -t(1+e^{-2ik_y}) \\
+-t(1+e^{2ik_x}) & 0 & 0 \\
+-t(1+e^{2ik_y}) & 0 & 0
+\end{pmatrix}.
+\]
+这里下三角矩阵元是上三角矩阵元的 Hermitian conjugate。本 Milestone 不包含 \(\mu\)、SOC 或 onsite exchange。
+
+论文给出的解析谱为
+\[
+E_0=0,\qquad
+E_\pm=\pm 2t\sqrt{\cos^2 k_x+\cos^2 k_y}.
+\]
+
+\section{\texorpdfstring{\(\mathcal{H}_{\bm{k}}^0\)}{H0(k)} 的矩阵形式如何写出}
+
+最近邻 hopping 的实空间形式是
+\[
+H_t=-t\sum_{\langle i,j\rangle,\sigma}
+\left(c_{i\sigma}^\dagger c_{j\sigma}+c_{j\sigma}^\dagger c_{i\sigma}\right).
+\]
+在 spinless Milestone 1 中，可以省略 spin index，只保留三子格 basis \((A,B,C)\)。
+
+Lieb lattice 最近邻模型中：
+\[
+A\leftrightarrow B,\qquad A\leftrightarrow C
+\]
+是最近邻 hopping 通道；没有直接的 \(B\leftrightarrow C\) 最近邻 hopping。因此矩阵中只有 \(A-B\) 和 \(A-C\) 非对角项非零。
+
+按照论文 Eq.(2) 的 Bloch convention，\(A-B\) 通道有两个最近邻贡献：一个相位为 \(1\)，另一个相位为 \(e^{-2ik_x}\)。因此
+\[
+H_{AB}(\bm{k})=-t(1+e^{-2ik_x}).
+\]
+Hermiticity 给出
+\[
+H_{BA}(\bm{k})=H_{AB}^*(\bm{k})=-t(1+e^{2ik_x}).
+\]
+同理，\(A-C\) 通道沿 \(y\) 方向，两个最近邻贡献的相位为 \(1\) 和 \(e^{-2ik_y}\)，所以
+\[
+H_{AC}(\bm{k})=-t(1+e^{-2ik_y}),
+\qquad
+H_{CA}(\bm{k})=-t(1+e^{2ik_y}).
+\]
+Milestone 1 没有 onsite 项，也没有 \(B-C\) 最近邻项：
+\[
+H_{AA}=H_{BB}=H_{CC}=0,\qquad H_{BC}=H_{CB}=0.
+\]
+把这些矩阵元放入论文 basis \((A,B,C)\)，得到
+\[
+\mathcal{H}_{\bm{k}}^0 =
+\begin{pmatrix}
+0 & -t(1+e^{-2ik_x}) & -t(1+e^{-2ik_y}) \\
+-t(1+e^{2ik_x}) & 0 & 0 \\
+-t(1+e^{2ik_y}) & 0 & 0
+\end{pmatrix}.
+\]
+
+\section{Bloch gauge 和动量 convention 的含义}
+
+\subsection{动量 convention}
+
+动量 convention 指的是如何定义 Bloch 动量变量，以及 Brillouin zone 的坐标范围。论文 Eq.(2) 使用的是 \(k_x,k_y\)，并且 Fig.3(b) 中的 Brillouin zone 标注为
+\[
+k_x,k_y\in[-\pi/2,\pi/2].
+\]
+因此本项目现在也采用相同 convention：
+\[
+\Gamma=(0,0),\quad
+X=(\pi/2,0),\quad
+Y=(0,\pi/2),\quad
+M=(\pi/2,\pi/2).
+\]
+
+如果另一个实现把动量变量定义为
+\[
+K_x=2k_x,\qquad K_y=2k_y,
+\]
+那么同一个物理模型的 Brillouin zone 坐标会被写成不同范围，解析谱也会从
+\[
+E_\pm=\pm 2t\sqrt{\cos^2 k_x+\cos^2 k_y}
+\]
+改写为
+\[
+E_\pm=\pm 2t\sqrt{\cos^2(K_x/2)+\cos^2(K_y/2)}.
+\]
+这只是动量坐标的重命名，不代表物理模型改变。为了和论文逐项对应，本项目不采用 \(K=2k\) 的重命名，而是直接使用论文的 \(k_x,k_y\)。
+
+\subsection{Bloch gauge}
+
+Bloch gauge 指的是 Bloch basis 中每个子格点态所带的相位约定。对三子格 Lieb lattice，可以把 Bloch basis 写成
+\[
+\Psi_{\bm{k}}=(c_{A\bm{k}},c_{B\bm{k}},c_{C\bm{k}})^T.
+\]
+一个合法的 Bloch gauge 变换是对子格 basis 做 \(\bm{k}\)-dependent unitary 变换：
+\[
+\Psi_{\bm{k}}' = U(\bm{k})\Psi_{\bm{k}},
+\]
+其中常见形式是
+\[
+U(\bm{k})=
+\begin{pmatrix}
+e^{i\phi_A(\bm{k})} & 0 & 0\\
+0 & e^{i\phi_B(\bm{k})} & 0\\
+0 & 0 & e^{i\phi_C(\bm{k})}
+\end{pmatrix}.
+\]
+Hamiltonian 必须整体一起变换为
+\[
+H'(\bm{k})=U(\bm{k})H(\bm{k})U^\dagger(\bm{k}).
+\]
+由于这是 unitary similarity transformation，能量本征值不变：
+\[
+E_n'(\bm{k})=E_n(\bm{k}).
+\]
+
+这说明相位不能随便只改某一个矩阵元。合法规则是：必须来自整个 basis 的 unitary 相位重定义，并且必须对完整 Hamiltonian 同时变换。否则会改变实际模型，或者造成不同项之间的 gauge convention 不一致。
+
+以论文的 \(A-B\) 矩阵元为例：
+\[
+H_{AB}=-t(1+e^{-2ik_x})
+=-2t e^{-ik_x}\cos k_x.
+\]
+如果对子格 \(B\) 的 Bloch basis 乘以合适的相位，可以把 \(e^{-ik_x}\) 吸收到 basis 里，使 \(A-B\) hopping 写成实数形式 \(-2t\cos k_x\)。这个改写不改变能带，但会改变本征矢的表达形式。
+
+因此：
+\[
+\boxed{\text{动量 convention 改变 } k \text{ 的坐标写法；Bloch gauge 改变子格 basis 的相位写法。}}
+\]
+二者都不改变能谱，但会改变 Hamiltonian 矩阵和 eigenvector 的外观。涉及 Berry curvature、Wilson loop、edge-state wavefunction 或 site-resolved density 时，必须保持 gauge convention 一致。为避免混淆，本项目后续全部采用论文 Eq.(2) 的 Bloch gauge 和动量 convention。
+
+\section{解析本征值如何算出}
+
+为简化记号，定义
+\[
+a=-t(1+e^{-2ik_x}),\qquad
+b=-t(1+e^{-2ik_y}).
+\]
+则
+\[
+\mathcal{H}_{\bm{k}}^0 =
+\begin{pmatrix}
+0 & a & b\\
+a^* & 0 & 0\\
+b^* & 0 & 0
+\end{pmatrix}.
+\]
+本征值由
+\[
+\det(\mathcal{H}_{\bm{k}}^0-EI)=0
+\]
+给出。写出矩阵：
+\[
+\mathcal{H}_{\bm{k}}^0-EI=
+\begin{pmatrix}
+-E & a & b\\
+a^* & -E & 0\\
+b^* & 0 & -E
+\end{pmatrix}.
+\]
+展开行列式：
+\[
+\begin{aligned}
+\det(\mathcal{H}_{\bm{k}}^0-EI)
+&=(-E)
+\begin{vmatrix}
+-E & 0\\
+0 & -E
+\end{vmatrix}
+-a
+\begin{vmatrix}
+a^* & 0\\
+b^* & -E
+\end{vmatrix}
++b
+\begin{vmatrix}
+a^* & -E\\
+b^* & 0
+\end{vmatrix}\\
+&=-E^3+|a|^2E+|b|^2E\\
+&=-E\left(E^2-|a|^2-|b|^2\right).
+\end{aligned}
+\]
+因此
+\[
+E_0=0,\qquad E_\pm=\pm\sqrt{|a|^2+|b|^2}.
+\]
+
+现在计算 \(|a|^2\) 和 \(|b|^2\)：
+\[
+\begin{aligned}
+|a|^2
+&=t^2(1+e^{-2ik_x})(1+e^{2ik_x})\\
+&=t^2(2+e^{2ik_x}+e^{-2ik_x})\\
+&=2t^2(1+\cos 2k_x)\\
+&=4t^2\cos^2 k_x.
+\end{aligned}
+\]
+同理，
+\[
+|b|^2=4t^2\cos^2 k_y.
+\]
+代回本征值：
+\[
+E_\pm
+=\pm\sqrt{4t^2\cos^2 k_x+4t^2\cos^2 k_y}
+=\pm 2|t|\sqrt{\cos^2 k_x+\cos^2 k_y}.
+\]
+若取论文计算中的 \(t>0\)，就得到论文 Eq.(5)：
+\[
+E_0=0,\qquad
+E_\pm=\pm 2t\sqrt{\cos^2 k_x+\cos^2 k_y}.
+\]
+
+\section{数值验证对应关系}
+
+Python 文件现在直接构造论文 Eq.(2) 的复 Hermitian 矩阵，而不是使用实数 gauge。数值验证逐点比较
+\[
+\max_{\bm{k},n}
+\left|
+E_n^{\mathrm{numeric}}(\bm{k})
+-E_n^{\mathrm{analytic}}(\bm{k})
+\right|
+\]
+是否在浮点误差内为零。
+
+论文 Fig.3(b) 的 Brillouin zone 标注为 \(k_x,k_y\in[-\pi/2,\pi/2]\)。本项目 Milestone 1 的数值网格和高对称点均采用这个论文 convention：
+\[
+\Gamma=(0,0),\quad
+X=(\pi/2,0),\quad
+Y=(0,\pi/2),\quad
+M=(\pi/2,\pi/2).
+\]
+Dirac-like crossing 出现在 \(M\) 点，因为
+\[
+\cos(\pi/2)=0.
+\]
+
+\end{document}

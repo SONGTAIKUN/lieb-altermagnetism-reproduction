@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\setCJKmainfont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{Milestone 4 之后的细节说明：AM spin splitting、SOC gap 与 Fig. 3(a)(b)}
+\author{}
+\date{2026-06-04}
+
+\begin{document}
+
+\maketitle
+
+\section{本文目标}
+
+本文整理 Milestone 4 之后关于论文 Fig. 3(a)(b) 和 z 方向 altermagnetic exchange 的几个问题。所有公式和约定均采用论文 Eq.(1)--(4)：
+\[
+\Psi_{\bm{k}\sigma}
+=
+(c_{A\bm{k}\sigma},c_{B\bm{k}\sigma},c_{C\bm{k}\sigma})^T,
+\]
+完整 spinful basis 为
+\[
+(A_\uparrow,B_\uparrow,C_\uparrow,A_\downarrow,B_\downarrow,C_\downarrow).
+\]
+
+论文 Fig. 2(c) 对应的 z 方向 AM exchange 是
+\[
+H_J=\mathrm{diag}(0,-m,m),\qquad m=JS,
+\]
+其中 basis 是 \((A,B,C)\)。因此 bulk Hamiltonian 的两个 spin block 是
+\[
+H_\uparrow(\bm{k})
+=
+H_{\bm{k}}^0+H_{\bm{k}}^\lambda+H_J-\mu I,
+\]
+\[
+H_\downarrow(\bm{k})
+=
+H_{\bm{k}}^0-H_{\bm{k}}^\lambda-H_J-\mu I.
+\]
+
+\section{Milestone 4 是不是就是多加一项 Hamiltonian}
+
+可以这样理解：Milestone 4 是在前面的 Hamiltonian 上加入 onsite exchange 项
+\[
+H_J=J\sum_i c_i^\dagger(\bm{S}_i\cdot\bm{\sigma})c_i.
+\]
+当局域磁矩取 z 方向时，
+\[
+\bm{S}_i\cdot\bm{\sigma}=S_i^z\sigma_z.
+\]
+因为 \(\sigma_z\) 在 \((\uparrow,\downarrow)\) basis 中是 diagonal 的：
+\[
+\sigma_z=
+\begin{pmatrix}
+1&0\\
+0&-1
+\end{pmatrix},
+\]
+所以 spin-up 和 spin-down 不混合，只是看到相反符号的 exchange potential。
+
+但这个 exchange potential 不是普通常数项。论文给的是
+\[
+H_J=\mathrm{diag}(0,-m,m).
+\]
+也就是说，A 子格没有 exchange，B 子格为 \(-m\)，C 子格为 \(+m\)。这会通过 Lieb lattice 的子格结构产生动量依赖的 spin splitting。
+
+\section{Fig. 3(a)(b) 代表什么}
+
+我们生成的复现图如下：
+
+\begin{center}
+\includegraphics[width=0.92\textwidth]{outputs/figures/figure3ab_reproduction.png}
+\end{center}
+
+左图 Fig. 3(a) 是 bulk band structure。它把 Hamiltonian 在一条 Brillouin zone 高对称路径上对角化，然后把每个 \(\bm{k}\) 点的本征值画出来。红色和蓝色分别对应两个 spin sector。虚线是
+\[
+\lambda=0,
+\]
+实线是
+\[
+\lambda=0.4.
+\]
+因此，虚线表示 AM-only 情况；实线表示 AM 加 intrinsic SOC。
+
+右图 Fig. 3(b) 是 Fermi surface，严格说在二维系统中是 Fermi contour。它表示在固定能量
+\[
+\mu=0.2
+\]
+时，哪些动量点 \((k_x,k_y)\) 满足
+\[
+E_n(k_x,k_y)=\mu.
+\]
+红色和蓝色对应两个 spin 分支。
+
+\section{高对称路径是什么，为什么横轴是 \texorpdfstring{\(\Gamma\to M\to X\to\Gamma\to Y\to M\)}{Gamma-M-X-Gamma-Y-M}}
+
+二维 Lieb lattice 的能带本来是二维函数：
+\[
+E_n=E_n(k_x,k_y).
+\]
+如果完整画出来，需要画二维 Brillouin zone 中的能量曲面。为了把它画成普通二维曲线图，论文选取一条经过高对称点的路径：
+\[
+\Gamma\to M\to X\to\Gamma\to Y\to M.
+\]
+在论文 momentum convention 下，这些点是
+\[
+\Gamma=(0,0),\qquad
+X=(\pi/2,0),\qquad
+Y=(0,\pi/2),\qquad
+M=(\pi/2,\pi/2).
+\]
+所以横轴不是实空间坐标，而是沿这条动量路径走过的距离。每一个横轴位置都对应一个具体的 \((k_x,k_y)\)，纵轴则是该动量点处 Hamiltonian 的本征值。
+
+\section{为什么纵轴是 \texorpdfstring{\(E/t\)}{E/t}}
+
+\(E\) 是能量，\(t\) 是最近邻 hopping amplitude。论文取
+\[
+t=1.
+\]
+写成 \(E/t\) 的意思是：把能量用 hopping \(t\) 作为单位来衡量。这是无量纲化。
+
+如果 \(t=1\)，那么数值上
+\[
+E/t=E.
+\]
+但写成 \(E/t\) 更通用。例如如果某个真实材料中 \(t=0.5\,\mathrm{eV}\)，那么图上 \(E/t=2\) 对应
+\[
+E=2t=1.0\,\mathrm{eV}.
+\]
+
+\section{为什么 spin splitting 不是处处一样}
+
+普通 ferromagnet 的最简单 Zeeman 项可以写成
+\[
+H_{\mathrm{FM}}=M\sigma_z.
+\]
+这时两个 spin block 是
+\[
+H_\uparrow=H_0+M I,\qquad
+H_\downarrow=H_0-M I.
+\]
+因此同一个 band 的 spin-up 和 spin-down 能量差是
+\[
+\Delta E=E_\uparrow(k)-E_\downarrow(k)=2M.
+\]
+这个劈裂不依赖 \(\bm{k}\)，所以图上会表现为两套近似平行的能带。
+
+AM 情况不同。论文的 exchange 不是 \(\pm mI\)，而是
+\[
+H_J=\mathrm{diag}(0,-m,m).
+\]
+一个 Bloch 本征态一般写作
+\[
+|\psi_{n\bm{k}}\rangle
+=
+u_A(\bm{k})|A\rangle
++u_B(\bm{k})|B\rangle
++u_C(\bm{k})|C\rangle.
+\]
+它在 A、B、C 三个子格上的权重会随 \(\bm{k}\) 改变。对 spin-up 的 exchange 能量修正近似为
+\[
+\delta E_\uparrow(\bm{k})
+\sim
+\langle\psi_{n\bm{k}}|H_J|\psi_{n\bm{k}}\rangle
+=
+m\left(|u_C(\bm{k})|^2-|u_B(\bm{k})|^2\right).
+\]
+spin-down 反号：
+\[
+\delta E_\downarrow(\bm{k})
+\sim
+-m\left(|u_C(\bm{k})|^2-|u_B(\bm{k})|^2\right).
+\]
+所以 spin splitting 近似是
+\[
+\Delta E(\bm{k})
+\sim
+2m\left(|u_C(\bm{k})|^2-|u_B(\bm{k})|^2\right).
+\]
+因为 \(u_B(\bm{k})\) 和 \(u_C(\bm{k})\) 本身随动量改变，所以 splitting 也随动量改变。
+
+论文 Eq.(4) 更直接地给出了这个动量依赖。spin 相关项为
+\[
+\pm 4mt^2 c_{\bm{k}}^-,
+\qquad
+c_{\bm{k}}^-=\cos^2 k_x-\cos^2 k_y.
+\]
+当
+\[
+\cos^2 k_x=\cos^2 k_y
+\]
+时，这一项为零，spin-up 和 spin-down 重新简并。这些线就是 Brillouin zone 的对角线。因此 AM 的 spin splitting 不是常数 Zeeman splitting，而是具有
+\[
+d_{x^2-y^2}
+\]
+形式的 momentum-dependent splitting。
+
+\section{SOC 主要打开 gap 是什么意思}
+
+SOC 指 intrinsic spin-orbit coupling。论文中它写成
+\[
+H_{\mathrm{SOC}}
+=
+i\lambda
+\sum_{\langle\langle i,j\rangle\rangle}
+\nu_{ij}c_i^\dagger\sigma_z c_j.
+\]
+在 momentum space 中，SOC 子格矩阵为
+\[
+(H_{\bm{k}}^\lambda)_{BC}
+=
+i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1),
+\]
+并由 Hermitian conjugate 给出 \(CB\) 元素。
+
+Milestone 1 的 spinless Lieb lattice 在 \(M=(\pi/2,\pi/2)\) 附近有 Dirac-like crossing。没有 SOC 时，论文解析谱为
+\[
+E_\pm
+=
+\pm2t\sqrt{\cos^2 k_x+\cos^2 k_y}.
+\]
+在 \(M\) 点，
+\[
+\cos(\pi/2)=0,
+\]
+所以
+\[
+E_\pm=0.
+\]
+能带在这里接触。
+
+加入 SOC 后，在 \(m=0\) 时论文给出
+\[
+E_\pm
+=
+\pm2
+\sqrt{
+t^2(\cos^2 k_x+\cos^2 k_y)
++4\lambda^2\sin^2 k_x\sin^2 k_y
+}.
+\]
+在 \(M\) 点，
+\[
+\sin(\pi/2)=1,
+\]
+因此
+\[
+E_\pm(M)=\pm4|\lambda|.
+\]
+原本接触的能带被分开，中间出现没有能级的能量区间，这就是 gap。
+
+从 Dirac 有效模型角度看，SOC 类似给 Dirac crossing 加了 mass term：
+\[
+H_{\mathrm{Dirac}}(\bm{q})
+=
+v_xq_x\tau_x+v_yq_y\tau_y
+\]
+变成
+\[
+H_{\mathrm{Dirac+SOC}}(\bm{q})
+=
+v_xq_x\tau_x+v_yq_y\tau_y+\Delta\tau_z.
+\]
+本征值从
+\[
+E_\pm=\pm\sqrt{v_x^2q_x^2+v_y^2q_y^2}
+\]
+变为
+\[
+E_\pm=\pm\sqrt{v_x^2q_x^2+v_y^2q_y^2+\Delta^2}.
+\]
+在 \(\bm{q}=0\) 处不再接触，而是分开。
+
+所以 Fig. 3(a) 中从虚线到实线的变化可以这样读：
+\[
+\lambda=0:\quad \text{有 AM spin splitting，但某些位置仍可接近或交叉；}
+\]
+\[
+\lambda=0.4:\quad \text{保留 AM splitting pattern，同时在 crossing 附近打开 gap。}
+\]
+
+\section{为什么红色虚线看起来没有延伸到最左和最右}
+
+红色虚线不是没有延伸，而是在某些路径段上与蓝色虚线完全重合，被蓝色盖住了。
+
+Fig. 3(a) 中虚线表示 \(\lambda=0\)，也就是 AM-only 情况。红色和蓝色分别表示两个 spin sector。AM 的 spin 相关项由
+\[
+\pm4mt^2(\cos^2 k_x-\cos^2 k_y)
+\]
+控制。
+
+在路径
+\[
+\Gamma\to M
+\]
+上，动量满足
+\[
+k_x=k_y.
+\]
+因此
+\[
+\cos^2 k_x-\cos^2 k_y=0.
+\]
+所以
+\[
+E_\uparrow(\bm{k})=E_\downarrow(\bm{k}).
+\]
+红色虚线和蓝色虚线完全重合。由于画图有先后顺序，后画的颜色会盖住先画的颜色，视觉上就像红色虚线断掉了。这个现象本身是正确的物理验证：它说明 BZ 对角线上存在 spin-degenerate nodal lines。
+
+\section{Fermi surface 是什么，拉长是什么意思}
+
+右图 Fig. 3(b) 中画的是
+\[
+E_n(k_x,k_y)=\mu
+\]
+的等能线。论文取
+\[
+\mu=0.2,\qquad \lambda=0.
+\]
+二维系统里这个等能线通常称作 Fermi contour，也常被称作 Fermi surface。
+
+所谓“拉长”，不是说实空间中的物体被拉长，而是说这条等能线在动量空间中覆盖的范围更偏向某个方向。
+
+如果 Fermi contour 在 \(k_x\) 和 \(k_y\) 方向尺度差不多，它看起来近似各向同性。若它沿 \(k_x\) 方向覆盖范围更大，就说它沿 \(k_x\) 方向拉长；若沿 \(k_y\) 方向覆盖范围更大，就说它沿 \(k_y\) 方向拉长。
+
+在 Fig. 3(b) 中：
+\[
+\text{红色 contour 主要出现在上下方向，偏向 }k_y\text{ 方向；}
+\]
+\[
+\text{蓝色 contour 主要出现在左右方向，偏向 }k_x\text{ 方向。}
+\]
+这说明两个 spin sector 的 Fermi surface 不是简单平移，也不是简单变大变小，而是近似互相旋转 \(90^\circ\)。
+
+这个 \(90^\circ\) 旋转关系来自 AM splitting 的
+\[
+\cos^2 k_x-\cos^2 k_y
+\]
+结构。交换 \(k_x\) 和 \(k_y\) 后：
+\[
+\cos^2 k_y-\cos^2 k_x
+=
+-(\cos^2 k_x-\cos^2 k_y).
+\]
+由于 spin-up 和 spin-down 本来就带相反符号，所以近似满足
+\[
+E_\uparrow(k_x,k_y)=E_\downarrow(k_y,k_x).
+\]
+因此把一个 spin sector 的 Fermi surface 旋转 \(90^\circ\)，就会得到另一个 spin sector 的 Fermi surface。这正是论文强调的 \(d_{x^2-y^2}\)-wave altermagnet 特征。
+
+\section{一句话总结}
+
+Milestone 4 的核心不是普通地把自旋整体上移或下移，而是通过
+\[
+H_J=\mathrm{diag}(0,-m,m)
+\]
+在 B、C 子格上施加相反 exchange potential。由于 Bloch 态的子格权重随 \(\bm{k}\) 改变，spin splitting 也随 \(\bm{k}\) 改变，并呈现
+\[
+\cos^2 k_x-\cos^2 k_y
+\]
+的 \(d_{x^2-y^2}\)-wave 对称性。SOC 则在保持这种 AM spin-splitting pattern 的同时，在原来的 Dirac-like crossing 附近打开 gap。
+
+\end{document}

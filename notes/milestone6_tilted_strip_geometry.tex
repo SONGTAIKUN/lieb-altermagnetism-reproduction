@@ -1,0 +1,460 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{array}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\setCJKmainfont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\newcommand{\ii}{\mathrm{i}}
+
+\title{Milestone 6: 45$^\circ$ Tilted Strip 边界的 Hamiltonian 实现}
+\author{}
+\date{2026-06-09}
+
+\begin{document}
+
+\maketitle
+
+\section{目标}
+
+Milestone 6 的目标是复现论文 Fig.~4(b) 的 45$^\circ$ tilted strip 谱，并验证
+in-plane altermagnetic exchange 可以打开 edge gap。
+
+这一步不是把已经算出的图像旋转 45$^\circ$，而是重新定义 strip geometry：
+\[
+\text{沿一条对角线方向周期，沿垂直对角线方向 open}.
+\]
+因此 Hamiltonian 的矩阵结构也必须重写。
+
+\section{原始二维格点坐标}
+
+用整数 \((n,m)\) 标记 Lieb lattice 的 Bravais cell。每个 cell 内有三个子格
+\[
+(A,B,C).
+\]
+论文 Eq.~(2) 的最近邻项在 momentum space 中写作
+\[
+H_{\bm{k}}^0=
+\begin{pmatrix}
+0 & -t(1+e^{-2\ii k_x}) & -t(1+e^{-2\ii k_y})\\
+-t(1+e^{2\ii k_x}) & 0 & 0\\
+-t(1+e^{2\ii k_y}) & 0 & 0
+\end{pmatrix}.
+\]
+在当前代码中，real-space displacement 用整数 cell displacement
+\[
+\Delta=(\Delta n,\Delta m)
+\]
+表示。若在二维 bulk 中写回 phase，则对应
+\[
+\Delta \longrightarrow e^{2\ii(k_x\Delta n+k_y\Delta m)}.
+\]
+例如
+\[
+\Delta=(-1,0)
+\quad\Rightarrow\quad
+e^{-2\ii k_x},
+\]
+\[
+\Delta=(0,-1)
+\quad\Rightarrow\quad
+e^{-2\ii k_y}.
+\]
+
+\section{45$^\circ$ tilted strip 的坐标选择}
+
+45$^\circ$ tilted strip 选择对角方向
+\[
+\bm{p}=(1,-1)
+\]
+作为周期方向。也就是说，沿着
+\[
+(n,m)\rightarrow(n+1,m-1)
+\]
+系统仍然平移不变。
+
+垂直于该方向的 open layer 坐标取为
+\[
+\ell=n+m.
+\]
+因此满足
+\[
+n+m=\ell
+\]
+的所有 cell 属于同一条 diagonal layer。有限宽度 strip 保留
+\[
+\ell=0,1,\ldots,W-1.
+\]
+这就是 45$^\circ$ 边界的数学定义：边界沿 \(\bm{p}=(1,-1)\) 延伸，法向方向由
+\[
+\ell=n+m
+\]
+计数。
+
+\section{Tilted strip 的 basis}
+
+固定一个 spin sector 时，basis 取为
+\[
+\Phi_{k_\parallel,\sigma}
+=
+(A_{0\sigma},B_{0\sigma},C_{0\sigma},
+A_{1\sigma},B_{1\sigma},C_{1\sigma},
+\ldots,
+A_{W-1,\sigma},B_{W-1,\sigma},C_{W-1,\sigma})^T.
+\]
+完整 spinful basis 是
+\[
+\begin{aligned}
+(&A_{0\uparrow},B_{0\uparrow},C_{0\uparrow},\ldots,
+A_{W-1,\uparrow},B_{W-1,\uparrow},C_{W-1,\uparrow},\\
+&A_{0\downarrow},B_{0\downarrow},C_{0\downarrow},\ldots,
+A_{W-1,\downarrow},B_{W-1,\downarrow},C_{W-1,\downarrow})^T.
+\end{aligned}
+\]
+因此矩阵维度为
+\[
+\dim H_{\mathrm{tilt}}(k_\parallel)
+=3\times2\times W.
+\]
+Milestone 6 代码取
+\[
+W=32,
+\]
+所以
+\[
+\dim H_{\mathrm{tilt}}(k_\parallel)
+=3\times2\times32
+=192.
+\]
+
+\section{通用矩阵元规则}
+
+考虑一条 directed hopping：
+\[
+\alpha_\ell \rightarrow \beta_{\ell'}
+\]
+其原始二维 displacement 为
+\[
+\Delta=(\Delta n,\Delta m).
+\]
+从 row cell \((n,m)\) 跳到 column cell
+\[
+(n+\Delta n,m+\Delta m).
+\]
+由于
+\[
+\ell=n+m,
+\]
+column cell 所在 layer 是
+\[
+\ell'
+=(n+\Delta n)+(m+\Delta m)
+=\ell+\Delta n+\Delta m.
+\]
+所以 open 方向的 layer shift 是
+\[
+\boxed{
+\ell'-\ell=\Delta n+\Delta m.
+}
+\]
+
+另一方面，column cell 不一定刚好落在我们为 layer \(\ell'\) 选定的 representative cell 上。当前 convention 取
+\[
+R_\ell=(\ell,0)
+\]
+作为第 \(\ell\) 层的 representative cell。于是
+\[
+R_\ell+\Delta
+=(\ell+\Delta n,\Delta m),
+\]
+而
+\[
+R_{\ell'}
+=(\ell+\Delta n+\Delta m,0).
+\]
+二者相差
+\[
+R_\ell+\Delta-R_{\ell'}
+=(-\Delta m,\Delta m)
+=-\Delta m(1,-1)
+=-\Delta m\,\bm{p}.
+\]
+也就是说，这条 hopping 还包含沿周期方向 \(\bm{p}\) 的平移
+\[
+-\Delta m.
+\]
+因此对应的 Bloch phase 是
+\[
+\boxed{
+e^{-\ii k_\parallel\Delta m}.
+}
+\]
+
+所以一条 hopping 的 tilted-strip 矩阵元规则是
+\[
+\boxed{
+\left[H(k_\parallel)\right]_{\ell\alpha,\ell'\beta}
+=
+T_{\alpha\beta}(\Delta)\,
+e^{-\ii k_\parallel\Delta m},
+\qquad
+\ell'=\ell+\Delta n+\Delta m.
+}
+\]
+如果 \(\ell'\notin\{0,1,\ldots,W-1\}\)，这条 hopping 被丢掉。这就是 open boundary。
+
+\section{最近邻 hopping 的 tilted-strip 形式}
+
+论文 Eq.~(2) 的最近邻项对应如下 real-space hopping：
+\[
+A\leftrightarrow B:\quad \Delta=(0,0),\,(-1,0),
+\]
+\[
+A\leftrightarrow C:\quad \Delta=(0,0),\,(0,-1),
+\]
+每一条的 hopping amplitude 都是
+\[
+-t.
+\]
+
+根据上一节的规则，得到：
+\[
+\begin{array}{c|c|c|c}
+\text{term} & \Delta & \ell'-\ell & \text{matrix element}\\
+\hline
+A_\ell\leftrightarrow B_{\ell} & (0,0) & 0 & -t\\
+A_\ell\leftrightarrow B_{\ell-1} & (-1,0) & -1 & -t\\
+A_\ell\leftrightarrow C_{\ell} & (0,0) & 0 & -t\\
+A_\ell\leftrightarrow C_{\ell-1} & (0,-1) & -1 & -t\,e^{\ii k_\parallel}
+\end{array}
+\]
+最后一行之所以有相位，是因为
+\[
+e^{-\ii k_\parallel\Delta m}
+=e^{-\ii k_\parallel(-1)}
+=e^{\ii k_\parallel}.
+\]
+
+这说明 tilted strip 和普通 \(x\)-periodic strip 不同：open 方向的 layer hopping 仍然可能携带沿 tilted 周期方向的 Bloch phase。
+
+\section{Intrinsic SOC 的 tilted-strip 形式}
+
+论文 Eq.~(3) 给出 bulk SOC：
+\[
+(H_{\bm{k}}^\lambda)_{BC}
+=
+\ii\lambda(1-e^{2\ii k_x})(e^{-2\ii k_y}-1).
+\]
+等价的 real-space \(B-C\) 次近邻 hopping table 是
+\[
+\begin{array}{c|c}
+\Delta & \nu\\
+\hline
+(0,0) & -1\\
+(0,-1) & +1\\
+(1,0) & +1\\
+(1,-1) & -1
+\end{array}
+\]
+其中 hopping amplitude 为
+\[
+\ii\lambda\nu\,\sigma_z.
+\]
+
+固定 spin sector 后，定义
+\[
+s=
+\begin{cases}
++1,&\uparrow,\\
+-1,&\downarrow.
+\end{cases}
+\]
+则 SOC amplitude 变为
+\[
+s\,\ii\lambda\nu.
+\]
+
+代入 tilted-strip 规则：
+\[
+\begin{array}{c|c|c|c}
+\Delta & \nu & \ell'-\ell & \text{matrix element for }B_\ell\rightarrow C_{\ell'}\\
+\hline
+(0,0) & -1 & 0 & -s\,\ii\lambda\\
+(0,-1) & +1 & -1 & s\,\ii\lambda e^{\ii k_\parallel}\\
+(1,0) & +1 & +1 & s\,\ii\lambda\\
+(1,-1) & -1 & 0 & -s\,\ii\lambda e^{\ii k_\parallel}
+\end{array}
+\]
+因此同层 \(B_\ell-C_\ell\) 的 SOC 贡献可以合并为
+\[
+\left[H_{\lambda,s}^{\mathrm{tilt}}(k_\parallel)\right]_{B_\ell,C_\ell}
+=
+-s\,\ii\lambda(1+e^{\ii k_\parallel}),
+\]
+相邻层贡献为
+\[
+\left[H_{\lambda,s}^{\mathrm{tilt}}(k_\parallel)\right]_{B_\ell,C_{\ell-1}}
+=
+s\,\ii\lambda e^{\ii k_\parallel},
+\]
+\[
+\left[H_{\lambda,s}^{\mathrm{tilt}}(k_\parallel)\right]_{B_\ell,C_{\ell+1}}
+=
+s\,\ii\lambda.
+\]
+Hermitian conjugate 自动给出 \(C-B\) 元素。
+
+\section{无 in-plane AM 时的 spinful Hamiltonian}
+
+由于 intrinsic SOC 含 \(\sigma_z\)，它不会混合 spin-up 和 spin-down。于是无 in-plane AM 时
+\[
+H_{\mathrm{tilt}}^{(0)}(k_\parallel)
+=
+\begin{pmatrix}
+H_{+}^{t+\lambda}(k_\parallel) & 0\\
+0 & H_{-}^{t+\lambda}(k_\parallel)
+\end{pmatrix},
+\]
+其中
+\[
+H_{+}^{t+\lambda}
+=H_t^{\mathrm{tilt}}+H_{\lambda,+}^{\mathrm{tilt}},
+\]
+\[
+H_{-}^{t+\lambda}
+=H_t^{\mathrm{tilt}}+H_{\lambda,-}^{\mathrm{tilt}}.
+\]
+
+\section{加入 in-plane AM}
+
+Milestone 6 把 magnetic moment 从 \(z\) 方向转到 \(x\) 方向：
+\[
+\bm{S}_i\parallel x.
+\]
+因此
+\[
+\bm{S}_i\cdot\bm{\sigma}
+=
+S_i^x\sigma_x,
+\qquad
+\sigma_x=
+\begin{pmatrix}
+0&1\\
+1&0
+\end{pmatrix}.
+\]
+所以 in-plane AM 会混合 spin-up 和 spin-down。
+
+论文的 altermagnetic exchange 在子格空间中取
+\[
+H_J=\operatorname{diag}(0,m,-m),
+\qquad
+m=JS.
+\]
+在 tilted strip 中，它在每一层重复：
+\[
+H_J^x
+=
+I_W\otimes\operatorname{diag}(0,m,-m).
+\]
+由于 \(\sigma_x\) 是 spin off-diagonal，完整 Hamiltonian 写成
+\[
+\boxed{
+H_{\mathrm{tilt}}^{x\mathrm{AM}}(k_\parallel)
+=
+\begin{pmatrix}
+H_{+}^{t+\lambda}(k_\parallel) & H_J^x\\
+H_J^x & H_{-}^{t+\lambda}(k_\parallel)
+\end{pmatrix}.
+}
+\]
+这就是 Milestone 6 复现 Fig.~4(b) 时实际求本征值的矩阵。
+
+\section{如何从 Hamiltonian 得到 Fig.~4(b)}
+
+对每一个 \(k_\parallel\)，求解
+\[
+H_{\mathrm{tilt}}(k_\parallel)\psi_n(k_\parallel)
+=
+E_n(k_\parallel)\psi_n(k_\parallel).
+\]
+然后画出
+\[
+E_n(k_\parallel)/t
+\]
+随 \(k_\parallel\) 的变化，即得到 tilted strip spectrum。
+
+在脚本图中，横轴标为 \(k_x\)，这是为了和论文 Fig.~4(b) 的标记对应；更严格地说，该动量是沿 tilted edge 周期方向
+\[
+\bm{p}=(1,-1)
+\]
+的 1D Bloch momentum，本文记为 \(k_\parallel\)。
+
+\section{edge gap 的数值验证}
+
+Milestone 6 使用参数
+\[
+t=1,\qquad \lambda=0.4,\qquad m=JS=0.1,\qquad W=32.
+\]
+在 \(k_\parallel=0\) 附近，无 AM 时 edge energies 为
+\[
+E_{\mathrm{edge}}=1.430346,\;1.430346,
+\]
+所以 gap 为
+\[
+\Delta_{\mathrm{edge}}^{\mathrm{no\,AM}}(0)=0.
+\]
+加入 in-plane AM 后：
+\[
+E_{\mathrm{edge}}=1.343873,\;1.516788,
+\]
+所以
+\[
+\Delta_{\mathrm{edge}}^{x\mathrm{AM}}(0)
+=1.516788-1.343873
+=0.172914.
+\]
+
+在 \(k_\parallel=\pi\) 附近，无 AM 时 edge energies 为
+\[
+E_{\mathrm{edge}}=0.274771,\;0.274771,
+\]
+所以
+\[
+\Delta_{\mathrm{edge}}^{\mathrm{no\,AM}}(\pi)=0.
+\]
+加入 in-plane AM 后：
+\[
+E_{\mathrm{edge}}=0.210014,\;0.347773,
+\]
+所以
+\[
+\Delta_{\mathrm{edge}}^{x\mathrm{AM}}(\pi)
+=0.347773-0.210014
+=0.137759.
+\]
+
+这验证了：
+\[
+\boxed{
+\text{45$^\circ$ tilted edge 上，in-plane AM 会打开原本的 edge crossing gap.}
+}
+\]
+
+\section{物理结论}
+
+Milestone 5 已经说明 SOC 可以产生 edge states。Milestone 6 进一步说明，当边界取 45$^\circ$ tilted geometry，且 AM moment 取 in-plane 方向时，\(\sigma_x\) 型 exchange 会混合两个 spin sector，并在 edge Dirac crossing 处打开 gap。
+
+从后续 higher-order topology 的角度看，这个 edge gap 是产生 corner states 的关键前提：如果不同边界上的 edge mass 符号不同，角落就是 mass domain wall，有限 open geometry 中就可能出现局域在 corner 的本征态。
+
+\end{document}

@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\setCJKmainfont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{从 real-space intrinsic SOC 到论文 Eq.(3) 的 momentum-space 矩阵}
+\author{}
+\date{2026-06-09}
+
+\begin{document}
+
+\maketitle
+
+\section{目标和来源说明}
+
+本文目标是解释如何从论文 real-space SOC 定义
+\[
+H_{\mathrm{SOC}}
+=
+i\lambda
+\sum_{\langle\langle i,j\rangle\rangle}
+\nu_{ij}c_i^\dagger\sigma_z c_j
+\]
+在论文的 Bloch gauge 和 momentum convention 下写成 momentum-space 矩阵元
+\[
+(H_{\bm{k}}^\lambda)_{BC}
+=
+i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1).
+\]
+
+需要先说明一个边界：论文正文直接给出了 Eq.(3)，但没有把每一条 \(B-C\) 次近邻 SOC bond 的 \(\nu_{ij}\) 表单独列出来。因此本文采用的四条 \(B-C\) directed SOC hopping table 是与论文 Eq.(3) 完全等价的 real-space 展开。它不是额外加入的新项，而是 Eq.(3) 反写回 real space 后得到的显式形式。
+
+\section{论文的 basis、Bloch gauge 和 momentum convention}
+
+论文使用 spin-resolved 三子格 basis
+\[
+\Psi_{\bm{k}\sigma}
+=
+(c_{A\bm{k}\sigma},c_{B\bm{k}\sigma},c_{C\bm{k}\sigma})^T.
+\]
+完整 spinful basis 可写成
+\[
+(A_\uparrow,B_\uparrow,C_\uparrow,A_\downarrow,B_\downarrow,C_\downarrow).
+\]
+
+论文 Eq.(2) 的最近邻项为
+\[
+H_{\bm{k}}^0=
+\begin{pmatrix}
+0 & -t(1+e^{-2ik_x}) & -t(1+e^{-2ik_y})\\
+-t(1+e^{2ik_x}) & 0 & 0\\
+-t(1+e^{2ik_y}) & 0 & 0
+\end{pmatrix}.
+\]
+这固定了本文采用的 convention：
+\[
+k_x,k_y\in[-\pi/2,\pi/2],
+\]
+并且相邻 Bravais cell 的 phase 在论文 convention 中表现为
+\[
+e^{\pm2ik_x},\qquad e^{\pm2ik_y}.
+\]
+
+本文使用的 Fourier convention 是
+\[
+c_{\alpha,\bm{R},\sigma}
+=
+\frac{1}{\sqrt{N}}
+\sum_{\bm{k}}
+e^{i\bm{k}\cdot\bm{R}}
+c_{\alpha,\bm{k},\sigma},
+\]
+\[
+c_{\alpha,\bm{R},\sigma}^\dagger
+=
+\frac{1}{\sqrt{N}}
+\sum_{\bm{k}}
+e^{-i\bm{k}\cdot\bm{R}}
+c_{\alpha,\bm{k},\sigma}^\dagger.
+\]
+这里 \(\alpha=A,B,C\)，\(\bm{R}\) 是 Bravais cell 坐标。在论文 convention 中，实际出现在 phase 里的 displacement 分量会是 \(0,\pm2\) 这种形式。
+
+\section{通用规则：real-space hopping 如何变成 Bloch phase}
+
+考虑一条从 \(\beta\) 子格到 \(\alpha\) 子格的 hopping：
+\[
+T_{\alpha\beta}(\bm{\delta})
+\sum_{\bm{R}}
+c_{\alpha,\bm{R},\sigma}^\dagger
+c_{\beta,\bm{R}+\bm{\delta},\sigma}.
+\]
+这里 \(\bm{\delta}\) 表示 column operator 相对于 row operator 的 cell displacement。
+
+代入 Fourier transform：
+\[
+\begin{aligned}
+&\sum_{\bm{R}}
+c_{\alpha,\bm{R},\sigma}^\dagger
+c_{\beta,\bm{R}+\bm{\delta},\sigma}
+\\
+&=
+\frac{1}{N}
+\sum_{\bm{R}}
+\sum_{\bm{k},\bm{q}}
+e^{-i\bm{k}\cdot\bm{R}}
+e^{i\bm{q}\cdot(\bm{R}+\bm{\delta})}
+c_{\alpha,\bm{k},\sigma}^\dagger
+c_{\beta,\bm{q},\sigma}.
+\end{aligned}
+\]
+利用
+\[
+\sum_{\bm{R}}e^{i(\bm{q}-\bm{k})\cdot\bm{R}}
+=
+N\delta_{\bm{k},\bm{q}},
+\]
+得到
+\[
+\sum_{\bm{R}}
+c_{\alpha,\bm{R},\sigma}^\dagger
+c_{\beta,\bm{R}+\bm{\delta},\sigma}
+=
+\sum_{\bm{k}}
+e^{i\bm{k}\cdot\bm{\delta}}
+c_{\alpha,\bm{k},\sigma}^\dagger
+c_{\beta,\bm{k},\sigma}.
+\]
+因此：
+\[
+\boxed{
+\bm{\delta}\quad\longrightarrow\quad e^{i\bm{k}\cdot\bm{\delta}}.
+}
+\]
+也就是说，real-space 中跳了多远，momentum space 中就以 Bloch phase 的形式记录为 \(e^{i\bm{k}\cdot\bm{\delta}}\)。
+
+\section{用最近邻项检查 convention}
+
+论文 Eq.(2) 中
+\[
+(H_{\bm{k}}^0)_{AB}
+=
+-t(1+e^{-2ik_x}).
+\]
+按上面的规则，这等价于两条 \(A-B\) hopping：
+\[
+\bm{\delta}=(0,0):\quad -t,
+\]
+\[
+\bm{\delta}=(-2,0):\quad -t\,e^{-2ik_x}.
+\]
+所以
+\[
+-t\cdot1+(-t)e^{-2ik_x}
+=
+-t(1+e^{-2ik_x}).
+\]
+
+同理，
+\[
+(H_{\bm{k}}^0)_{AC}
+=
+-t(1+e^{-2ik_y})
+\]
+对应
+\[
+\bm{\delta}=(0,0):\quad -t,
+\]
+\[
+\bm{\delta}=(0,-2):\quad -t\,e^{-2ik_y}.
+\]
+这说明本文的 phase 规则和论文 Eq.(2) 的 Bloch gauge 是一致的。
+
+\section{SOC 的 spin 因子}
+
+SOC 项中含有
+\[
+\sigma_z=
+\begin{pmatrix}
+1&0\\
+0&-1
+\end{pmatrix}.
+\]
+所以在固定 spin sector 中，可以把
+\[
+\sigma_z|\uparrow\rangle=+|\uparrow\rangle,
+\qquad
+\sigma_z|\downarrow\rangle=-|\downarrow\rangle.
+\]
+定义
+\[
+s_\sigma=
+\begin{cases}
++1,&\sigma=\uparrow,\\
+-1,&\sigma=\downarrow.
+\end{cases}
+\]
+则固定 spin 的 SOC hopping 会带上整体因子
+\[
+s_\sigma i\lambda.
+\]
+因此论文把 spin-independent 的子格 SOC 矩阵记为 \(H_{\bm{k}}^\lambda\)，并写成
+\[
+H_\uparrow=H_{\bm{k}}^0+H_{\bm{k}}^\lambda,
+\qquad
+H_\downarrow=H_{\bm{k}}^0-H_{\bm{k}}^\lambda.
+\]
+
+\section{\texorpdfstring{显式的 \(B-C\) 次近邻 SOC hopping table}{显式的 B-C 次近邻 SOC hopping table}}
+
+论文 Eq.(3) 只在 \(B-C\) 通道给出非零 SOC。等价的 directed \(B\leftarrow C\) real-space hopping table 是：
+\[
+\begin{array}{c|c|c}
+\text{row/column} & \bm{\delta} & \nu_{\bm{\delta}}\\
+\hline
+B\leftarrow C & (0,0) & -1\\
+B\leftarrow C & (0,-2) & +1\\
+B\leftarrow C & (2,0) & +1\\
+B\leftarrow C & (2,-2) & -1
+\end{array}
+\]
+这里 \(\nu_{\bm{\delta}}=\pm1\) 是 intrinsic SOC 的方向因子。反向 \(C\leftarrow B\) 项由 Hermitian conjugate 给出，等价于方向因子反号。
+
+因此固定 spin sector 的 \(B-C\) real-space SOC 可以写成
+\[
+\begin{aligned}
+H_{\mathrm{SOC},\sigma}^{BC}
+=
+s_\sigma i\lambda
+\sum_{\bm{R}}
+\big[
+&-c_{B,\bm{R},\sigma}^\dagger c_{C,\bm{R},\sigma}
++c_{B,\bm{R},\sigma}^\dagger c_{C,\bm{R}+(0,-2),\sigma}
+\\
+&+c_{B,\bm{R},\sigma}^\dagger c_{C,\bm{R}+(2,0),\sigma}
+-c_{B,\bm{R},\sigma}^\dagger c_{C,\bm{R}+(2,-2),\sigma}
+\big]
+\\
+&+\mathrm{H.c.}
+\end{aligned}
+\]
+其中 \(\mathrm{H.c.}\) 负责 \(C-B\) 方向，保证 Hamiltonian Hermitian。
+
+\section{逐项 Fourier transform}
+
+根据通用规则
+\[
+\bm{\delta}\longrightarrow e^{i\bm{k}\cdot\bm{\delta}},
+\]
+四条 \(B\leftarrow C\) hopping 对 \((H_{\bm{k}}^\lambda)_{BC}\) 的贡献分别是
+\[
+\bm{\delta}=(0,0):
+\qquad
+i\lambda(-1)\cdot1,
+\]
+\[
+\bm{\delta}=(0,-2):
+\qquad
+i\lambda(+1)e^{-2ik_y},
+\]
+\[
+\bm{\delta}=(2,0):
+\qquad
+i\lambda(+1)e^{2ik_x},
+\]
+\[
+\bm{\delta}=(2,-2):
+\qquad
+i\lambda(-1)e^{2ik_x-2ik_y}.
+\]
+相加得到
+\[
+\begin{aligned}
+(H_{\bm{k}}^\lambda)_{BC}
+&=
+i\lambda
+\left[
+-1
++e^{-2ik_y}
++e^{2ik_x}
+-e^{2ik_x-2ik_y}
+\right]
+\\
+&=
+i\lambda
+\left[
+e^{-2ik_y}-1-e^{2ik_x-2ik_y}+e^{2ik_x}
+\right].
+\end{aligned}
+\]
+把这个表达式因式分解：
+\[
+\begin{aligned}
+e^{-2ik_y}-1-e^{2ik_x-2ik_y}+e^{2ik_x}
+&=
+(1-e^{2ik_x})(e^{-2ik_y}-1).
+\end{aligned}
+\]
+因此
+\[
+\boxed{
+(H_{\bm{k}}^\lambda)_{BC}
+=
+i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1).
+}
+\]
+这正是论文 Eq.(3) 的 \(B-C\) 矩阵元。
+
+\section{完整的 sublattice SOC 矩阵}
+
+在 sublattice basis
+\[
+(A,B,C)
+\]
+中，SOC 矩阵为
+\[
+H_{\bm{k}}^\lambda
+=
+\begin{pmatrix}
+0&0&0\\
+0&0&i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1)\\
+0&\left[i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1)\right]^*&0
+\end{pmatrix}.
+\]
+也就是
+\[
+(H_{\bm{k}}^\lambda)_{CB}
+=
+\left[(H_{\bm{k}}^\lambda)_{BC}\right]^*.
+\]
+其余元素在该 intrinsic SOC 模型中为零。
+
+\section{完整 spinful Hamiltonian 中的符号}
+
+由于 SOC 中含有 \(\sigma_z\)，完整 spinful Hamiltonian 在
+\[
+(A_\uparrow,B_\uparrow,C_\uparrow,A_\downarrow,B_\downarrow,C_\downarrow)
+\]
+basis 下为
+\[
+H_{\mathrm{SOC}}(\bm{k})
+=
+\begin{pmatrix}
+H_{\bm{k}}^0+H_{\bm{k}}^\lambda&0\\
+0&H_{\bm{k}}^0-H_{\bm{k}}^\lambda
+\end{pmatrix}.
+\]
+因此：
+\[
+\text{spin-up:}\quad +H_{\bm{k}}^\lambda,
+\]
+\[
+\text{spin-down:}\quad -H_{\bm{k}}^\lambda.
+\]
+这也是为什么 Milestone 3 和后续 strip 计算中，SOC 不混合 spin-up 和 spin-down，但给两者相反符号。
+
+\section{总结}
+
+推导的核心是三步：
+\[
+\text{real-space displacement } \bm{\delta}
+\quad\longrightarrow\quad
+e^{i\bm{k}\cdot\bm{\delta}},
+\]
+\[
+\nu_{\bm{\delta}}=\pm1
+\quad\longrightarrow\quad
+\text{四条 }B-C\text{ SOC hopping 的相对符号},
+\]
+\[
+\sigma_z
+\quad\longrightarrow\quad
+\text{spin-up 和 spin-down 的相反符号}.
+\]
+把四条 \(B-C\) 次近邻 SOC hopping 相加，就得到论文 Eq.(3)：
+\[
+(H_{\bm{k}}^\lambda)_{BC}
+=
+i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1).
+\]
+
+\end{document}

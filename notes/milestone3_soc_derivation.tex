@@ -1,0 +1,170 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\setCJKmainfont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/Supplemental/]{Songti.ttc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+
+\title{Milestone 3: 从 intrinsic SOC 写出 spinful Hamiltonian}
+\author{}
+\date{2026-06-04}
+
+\begin{document}
+
+\maketitle
+
+\section{目标}
+
+本说明只解释 Milestone 3 中如何从论文的 intrinsic SOC 项写出 bulk momentum-space Hamiltonian。全程采用论文 Eq.(2)--(3) 的 basis、Bloch gauge 和动量 convention。
+
+论文的 spin-resolved 三子格 basis 是
+\[
+\Psi_{\bm{k}\sigma}
+=
+(c_{A\bm{k}\sigma},c_{B\bm{k}\sigma},c_{C\bm{k}\sigma})^T.
+\]
+Milestone 3 的完整 spinful basis 是
+\[
+(A_\uparrow,B_\uparrow,C_\uparrow,A_\downarrow,B_\downarrow,C_\downarrow).
+\]
+
+\section{SOC 的子格矩阵}
+
+论文中的 intrinsic SOC 是类似 Kane-Mele 的次近邻 hopping，并且只含 \(\sigma_z\)：
+\[
+H_{\mathrm{SOC}}
+=
+i\lambda
+\sum_{\langle\langle i,j\rangle\rangle}
+\nu_{ij}
+c_i^\dagger \sigma_z c_j.
+\]
+在论文的 momentum-space convention 下，这个 SOC 项被写成 Eq.(3)：
+\[
+H_{\bm{k}}^\lambda
+=
+\begin{pmatrix}
+0 & 0 & 0\\
+0 & 0 & i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1)\\
+0 & \left[i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1)\right]^* & 0
+\end{pmatrix}.
+\]
+因此只有 \(B-C\) 次近邻通道非零：
+\[
+(H_{\bm{k}}^\lambda)_{BC}
+=
+i\lambda(1-e^{2ik_x})(e^{-2ik_y}-1),
+\]
+并且
+\[
+(H_{\bm{k}}^\lambda)_{CB}
+=
+\left[(H_{\bm{k}}^\lambda)_{BC}\right]^*.
+\]
+其余 \(A-A\)、\(A-B\)、\(A-C\)、\(B-B\)、\(C-C\) 的 SOC 矩阵元在这个模型中为零。
+
+\section{为什么 spin-up 和 spin-down 符号相反}
+
+SOC 项中含有 \(\sigma_z\)。在自旋 basis \((\uparrow,\downarrow)\) 中，
+\[
+\sigma_z
+=
+\begin{pmatrix}
+1 & 0\\
+0 & -1
+\end{pmatrix}.
+\]
+所以：
+\[
+\sigma_z|\uparrow\rangle=+|\uparrow\rangle,
+\qquad
+\sigma_z|\downarrow\rangle=-|\downarrow\rangle.
+\]
+因此同一个子格 SOC 矩阵 \(H_{\bm{k}}^\lambda\) 对两个 spin sector 的作用符号相反：
+\[
+\text{spin-up:}\quad +H_{\bm{k}}^\lambda,
+\]
+\[
+\text{spin-down:}\quad -H_{\bm{k}}^\lambda.
+\]
+由于 \(\sigma_z\) 是 diagonal 的，这一步不会混合 spin-up 和 spin-down。
+
+\section{完整 spinful Hamiltonian}
+
+Milestone 3 没有加入 onsite exchange \(H_J\)，也没有加入 chemical potential \(H_\mu\)。所以 bulk Hamiltonian 只包含最近邻项 \(H_{\bm{k}}^0\) 和 intrinsic SOC 项 \(H_{\bm{k}}^\lambda\)。
+
+在完整 spinful basis
+\[
+(A_\uparrow,B_\uparrow,C_\uparrow,A_\downarrow,B_\downarrow,C_\downarrow)
+\]
+下，Hamiltonian 是两个 \(3\times3\) spin block：
+\[
+H_{\mathrm{SOC}}(\bm{k})
+=
+\begin{pmatrix}
+H_{\bm{k}}^0+H_{\bm{k}}^\lambda & 0\\
+0 & H_{\bm{k}}^0-H_{\bm{k}}^\lambda
+\end{pmatrix}.
+\]
+也就是
+\[
+\boxed{
+H_{\mathrm{SOC}}(\bm{k})
+=
+\mathrm{diag}
+\left(
+H_{\bm{k}}^0+H_{\bm{k}}^\lambda,
+H_{\bm{k}}^0-H_{\bm{k}}^\lambda
+\right).
+}
+\]
+
+这里的 \(H_{\bm{k}}^0\) 是论文 Eq.(2) 的最近邻 Lieb lattice Hamiltonian：
+\[
+H_{\bm{k}}^0 =
+\begin{pmatrix}
+0 & -t(1+e^{-2ik_x}) & -t(1+e^{-2ik_y})\\
+-t(1+e^{2ik_x}) & 0 & 0\\
+-t(1+e^{2ik_y}) & 0 & 0
+\end{pmatrix}.
+\]
+
+\section{这一构造的直接后果}
+
+由于 Hamiltonian 是 block diagonal：
+\[
+H_{\mathrm{SOC}}(\bm{k})
+=
+\mathrm{diag}
+\left(
+H_{\bm{k}}^0+H_{\bm{k}}^\lambda,
+H_{\bm{k}}^0-H_{\bm{k}}^\lambda
+\right),
+\]
+所以 spin-up 和 spin-down 不混合。数值上可以分别求两个 \(3\times3\) block 的本征值，也可以直接求完整 \(6\times6\) 矩阵的本征值。
+
+SOC 会在原来的 Dirac-like crossing 处打开 gap。论文给出的 \(m=0\)、\(\lambda\neq0\) 解析谱是
+\[
+E_0=0,
+\]
+\[
+E_\pm
+=
+\pm2
+\sqrt{
+t^2(\cos^2 k_x+\cos^2 k_y)
++4\lambda^2\sin^2 k_x\sin^2 k_y
+}.
+\]
+这就是 Milestone 3 bulk 数值验证所比较的理论表达式。
+
+\end{document}

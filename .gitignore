@@ -1,0 +1,27 @@
+# Python and local environments
+.venv/
+__pycache__/
+*.py[cod]
+
+# macOS / editor noise
+.DS_Store
+
+# Local matplotlib cache
+.matplotlib/
+
+# LaTeX build products
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# Paper PDF is kept locally for reading, but should not be redistributed here.
+paper/*.pdf
+
+# Intermediate paper-extraction artifacts
+outputs/paper_pages/
+outputs/data/paper_*
+outputs/data/*paper*
+
+# Debug figures from exploratory geometry scans
+outputs/figures/_debug_*.png
